@@ -1,5 +1,6 @@
 'use strict';
 import { supabase, supabaseOk } from './supabase.js';
+import { ATELIERS, consignesFor } from './ateliers.js';
 
 // ─────────────────────────────────────────────────
 // HELPERS
@@ -164,6 +165,7 @@ const App = {
   },
 
   toggleMode(){
+    Help.stop();
     if(this.mode==='teacher'){
       // Aucune activité en cours : lancer l'activité sélectionnée (sinon l'écran élève resterait vide)
       const enCours = ['s1','s2','s3'].some(id=>!$id(id).classList.contains('hidden'));
@@ -385,7 +387,7 @@ const NL = {
   v2x(v, start, end, ml, lw){ return ml + ((v-start)/(end-start))*lw; },
   x2v(x, start, end, ml, lw, step){
     const raw = start + ((x-ml)/lw)*(end-start);
-    return clamp(snap(raw, step), start, end);
+    return clamp(round3(snap(raw, step)), start, end);
   }
 };
 
@@ -444,6 +446,7 @@ const T = {
       $id('cfg'+i).classList.toggle('hidden', i!==n);
     });
     this.preview();
+    if(typeof Ateliers !== 'undefined') Ateliers.refresh();
   },
 
   initGrids(){
@@ -458,7 +461,7 @@ const T = {
 
   _inp(idx){
     const i = document.createElement('input');
-    i.type='number'; i.className='piece-inp';
+    i.type='number'; i.className='piece-inp'; i.step='any';
     i.placeholder='Nbr '+(idx); i.min='0';
     i.setAttribute('aria-label','Nombre à placer numéro '+idx);
     i.addEventListener('input', ()=>$id('t-err')?.classList.add('hidden'));
@@ -532,16 +535,16 @@ const T = {
 
   getA2(){
     const n    = parseInt($id('a2-nlines').value)||3;
-    const unit = parseInt($id('a2-unit').value)||2;
+    const unit = parseFloat($id('a2-unit').value)||2;
     const task = $id('a2-task').value;
     const l1n  = $id('a2-l1nums')?.checked ?? true;
-    const l1start = parseInt($id('a2-l1start')?.value) || 0;
-    const l1end   = parseInt($id('a2-l1end')?.value)   || 100;
+    const l1start = parseFloat($id('a2-l1start')?.value) || 0;
+    const l1end   = parseFloat($id('a2-l1end')?.value)   || 100;
     const lines = [{ start:l1start, end:l1end, step:1, showNums: l1n?'all':'none' }];
     for(let i=2;i<=n;i++){
-      const start= parseInt($id('a2-l'+i+'start')?.value) || 0;
-      const end  = parseInt($id('a2-l'+i+'end')?.value)   || 100;
-      const s    = parseInt($id('a2-l'+i+'step')?.value)  || unit*(i-1);
+      const start= parseFloat($id('a2-l'+i+'start')?.value) || 0;
+      const end  = parseFloat($id('a2-l'+i+'end')?.value)   || 100;
+      const s    = parseFloat($id('a2-l'+i+'step')?.value)  || round3(unit*(i-1));
       const sn   = $id('a2-l'+i+'nums')?.checked ? 'all':'none';
       lines.push({ start, end, step:s, showNums:sn });
     }
@@ -572,18 +575,18 @@ const T = {
 
   buildA2Lines(){
     const n    = parseInt($id('a2-nlines')?.value)||3;
-    const unit = parseInt($id('a2-unit')?.value)||2;
+    const unit = parseFloat($id('a2-unit')?.value)||2;
     const cont = $id('a2-linescfg'); if(!cont) return;
     cont.innerHTML='';
     for(let i=2;i<=n;i++){
-      const def = unit*(i-1);
+      const def = round3(unit*(i-1));
       cont.insertAdjacentHTML('beforeend',`
         <div class="cfg-row"><label>Droite ${i} – Début</label>
           <input type="number" id="a2-l${i}start" value="0" oninput="T.preview()"></div>
         <div class="cfg-row"><label>Droite ${i} – Fin</label>
           <input type="number" id="a2-l${i}end" value="100" min="1" oninput="T.preview()"></div>
         <div class="cfg-row"><label>Droite ${i} – Pas</label>
-          <input type="number" id="a2-l${i}step" value="${def}" min="1" oninput="T.preview()"></div>
+          <input type="number" id="a2-l${i}step" value="${def}" min="0" step="any" oninput="T.preview()"></div>
         <div class="cfg-row"><label>Droite ${i} – Afficher nombres</label>
           <input type="checkbox" id="a2-l${i}nums" checked onchange="T.preview()"></div>
       `);
@@ -606,7 +609,7 @@ const T = {
           <div class="cfg-row"><label>Fin</label>
             <input type="number" id="a3-l${i}-end" value="100" min="1" oninput="T.preview()"></div>
           <div class="cfg-row"><label>Pas</label>
-            <input type="number" id="a3-l${i}-step" value="${defStep}" min="1" oninput="T.preview()"></div>
+            <input type="number" id="a3-l${i}-step" value="${defStep}" min="0" step="any" oninput="T.preview()"></div>
           <div class="cfg-row"><label>Toutes les graduations</label>
             <input type="checkbox" id="a3-l${i}-allticks" checked
               onchange="T.toggleA3Ticks(${i});T.preview()"></div>
@@ -694,7 +697,8 @@ const T = {
       act: this.act,
       a1: this.getA1(), a1p: this.getPieces(1),
       a2: this.getA2(),
-      a3: this.getA3()
+      a3: this.getA3(),
+      consignes: { 1: $id('a1-consignes').value, 2: $id('a2-consignes').value, 3: $id('a3-consignes').value }
     });
     await this.loadSaved();
     alert(`"${name}" sauvegardé.`);
@@ -745,6 +749,7 @@ const T = {
       cfg.a1p.forEach((v,i)=>{ const inp=this._inp(i+1); inp.value=v; g.appendChild(inp); });
     }
     if(cfg.a3) $id('a3-keephistory').checked = cfg.a3.keepHistory ?? false;
+    [1,2,3].forEach(a=>{ $id('a'+a+'-consignes').value = cfg.consignes?.[a] || ''; });
     $id('save-name').value=name;
     this.buildA2Lines(); this.buildA3Lines(); this.preview();
   },
@@ -860,6 +865,7 @@ const T = {
     if(App.tbi) document.documentElement.requestFullscreen?.().catch(()=>{}); // refusé = on reste en fenêtre
     $id('btn-mode').textContent='Mode enseignant';
     $id('s'+act).classList.remove('hidden');
+    Help.setForLaunch(act);
     const cfg1=this.getA1(), p1=this.getPieces(1);
     const cfg2=this.getA2(), cfg3=this.getA3();
     requestAnimationFrame(()=>{
@@ -1517,7 +1523,7 @@ const A3 = {
     if(best<0) return;
     const li=this.linesInfo[best];
     if(val>li.end) return;
-    const v=NL.x2v(sx, li.start, li.end, li.ml, li.lw, 1);
+    const v=NL.x2v(sx, li.start, li.end, li.ml, li.lw, Math.min(1, li.step));
     this.placed[this.idx][best]=v;
     this.doneLine[best]=true;
     this._renderAllPlaced(svg);
@@ -1605,9 +1611,258 @@ const A3 = {
 };
 
 // ─────────────────────────────────────────────────
+// CONSIGNES – relire / écouter (activées par l'élève)
+// ─────────────────────────────────────────────────
+const Help = {
+  lines: [],
+  _lastFocus: null,
+  _speaking: false,
+
+  // Consignes par défaut : un verbe d'action par ligne.
+  DEFAULTS: {
+    1: [
+      'Regarde le nombre de la pièce.',
+      'Repère le début et la fin de la droite.',
+      'Glisse la pièce à l\'endroit estimé.',
+      'Clique sur « Valider ».',
+      'Compare ta place avec la bonne position.',
+      'Clique sur « Suivant ».'
+    ],
+    2: [
+      'Regarde la droite 1.',
+      'Prends un bloc dans la réserve.',
+      'Glisse le bloc sur une droite.',
+      'Répète avec un autre bloc.',
+      'Clique sur « Terminer ».',
+      'Clique sur « Recommencer » pour essayer à nouveau.'
+    ],
+    3: [
+      'Lis le nombre indiqué.',
+      'Regarde la droite 1 de référence.',
+      'Glisse une pièce sur chaque droite.',
+      'Clique sur « Valider ».',
+      'Compare avec les positions en rose.',
+      'Clique sur « Suivant ».'
+    ]
+  },
+
+  // Texte saisi par l'enseignant (une consigne par ligne). Vide = aucune consigne :
+  // les consignes suggérées ne sont jamais appliquées sans action de l'enseignant.
+  forAct(act){
+    return ($id('a'+act+'-consignes')?.value || '').split('\n')
+      .map(s=>s.trim()).filter(Boolean).slice(0,10);
+  },
+
+  setForLaunch(act){
+    this.stop();
+    this.lines = this.forAct(act);
+    // Sans consigne saisie, les boutons élève sont masqués.
+    document.querySelector('.help-bar')?.classList.toggle('hidden', this.lines.length === 0);
+  },
+
+  mountTeacher(){
+    const placeholders = {
+      1: 'Ex. : Regarde le nombre de la pièce.\nGlisse la pièce à l’endroit estimé.\nClique sur « Valider ».',
+      2: 'Ex. : Prends un bloc dans la réserve.\nGlisse le bloc sur une droite.\nClique sur « Terminer ».',
+      3: 'Ex. : Lis le nombre indiqué.\nGlisse une pièce sur chaque droite.\nClique sur « Valider ».'
+    };
+    [1,2,3].forEach(a=>{
+      const anchor = $id('a'+a+'-prev')?.closest('.cfg-box');
+      if(!anchor) return;
+      const box = document.createElement('div');
+      box.className = 'cfg-box';
+      box.style.marginTop = '14px';
+      const h = document.createElement('h3');
+      h.textContent = 'Consignes pour l’élève';
+      const lab = document.createElement('label');
+      lab.setAttribute('for','a'+a+'-consignes');
+      lab.style.cssText = 'font-size:.85rem;font-weight:600;color:#555;display:block;margin-bottom:4px;';
+      lab.textContent = 'Une consigne par ligne, commence chaque ligne par un verbe d’action (max 10)';
+      const ta = document.createElement('textarea');
+      ta.id = 'a'+a+'-consignes';
+      ta.className = 'cfg-textarea';
+      ta.placeholder = placeholders[a];
+      const hint = document.createElement('p');
+      hint.className = 'cfg-hint';
+      hint.textContent = 'Laisse vide : aucune consigne n’est affichée à l’élève. Sinon, l’élève les relit avec le bouton « Relire les consignes » et peut les écouter à voix haute. Utilise tes mots habituels : c’est ton apport qui rend l’activité utile.';
+      const ins = document.createElement('button');
+      ins.type = 'button';
+      ins.className = 'btn btn-grey btn-sm';
+      ins.style.marginTop = '8px';
+      ins.textContent = 'Insérer les consignes suggérées';
+      ins.addEventListener('click', ()=>{
+        if(ta.value.trim() && !confirm('Remplacer le texte actuel par les consignes suggérées ?')) return;
+        ta.value = this.DEFAULTS[a].join('\n');
+      });
+      box.append(h, lab, ta, hint, ins);
+      anchor.before(box);
+    });
+  },
+
+  _render(){
+    const ul = $id('help-list'); ul.innerHTML = '';
+    this.lines.forEach(t=>{
+      const li = document.createElement('li');
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+    const ok = 'speechSynthesis' in window;
+    $id('help-play').classList.toggle('hidden', !ok);
+    $id('help-stop').classList.toggle('hidden', !ok);
+    $id('help-nosound').classList.toggle('hidden', ok);
+    $id('help-listen').classList.toggle('hidden', !ok);
+  },
+
+  open(){
+    const active = document.activeElement;
+    this._lastFocus = (active && !$id('help-overlay').contains(active)) ? active : $id('help-open');
+    this._render();
+    $id('help-overlay').classList.remove('hidden');
+    $id('help-close').focus();
+  },
+
+  close(){
+    this.stop();
+    $id('help-overlay').classList.add('hidden');
+    if(this._lastFocus && this._lastFocus.focus) this._lastFocus.focus();
+  },
+
+  // Ouvre la fenêtre et lit les consignes ligne par ligne, avec surlignage.
+  listen(){
+    if(!('speechSynthesis' in window)) return;
+    if($id('help-overlay').classList.contains('hidden')) this.open();
+    this.stop();
+    const items = Array.from($id('help-list').children);
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v=>v.lang==='fr-BE') || voices.find(v=>v.lang && v.lang.startsWith('fr'));
+    this._speaking = true;
+    this.lines.forEach((txt,i)=>{
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = voice ? voice.lang : 'fr-FR';
+      if(voice) u.voice = voice;
+      u.rate = 0.85;
+      u.onstart = ()=>{ items.forEach(li=>li.classList.remove('reading')); items[i]?.classList.add('reading'); };
+      u.onend = ()=>{ items[i]?.classList.remove('reading'); };
+      window.speechSynthesis.speak(u);
+    });
+  },
+
+  stop(){
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    this._speaking = false;
+    document.querySelectorAll('#help-list li.reading').forEach(li=>li.classList.remove('reading'));
+  }
+};
+
+// ─────────────────────────────────────────────────
+// ATELIERS SUGGÉRÉS (facultatifs, pré-remplissent le formulaire)
+// ─────────────────────────────────────────────────
+const Ateliers = {
+  niveau: 'P1-P2',
+
+  mount(){
+    const side = document.querySelector('.t-side');
+    const sections = side?.querySelectorAll('.side-section');
+    if(!side || !sections || sections.length < 2) return;
+    const sec = document.createElement('div');
+    sec.className = 'side-section';
+    sec.innerHTML = `
+      <h3>Ateliers suggérés (facultatif)</h3>
+      <label for="at-niveau" style="font-size:.8rem;font-weight:600;color:#555;">Niveau</label>
+      <select id="at-niveau" style="width:100%;padding:6px 8px;margin:4px 0 8px;border:1px solid var(--border);border-radius:4px;">
+        <option>P1-P2</option><option>P3-P4</option><option>P5-P6</option>
+      </select>
+      <label for="at-liste" style="font-size:.8rem;font-weight:600;color:#555;">Atelier (pour l'activité choisie)</label>
+      <select id="at-liste" style="width:100%;padding:6px 8px;margin:4px 0 8px;border:1px solid var(--border);border-radius:4px;"></select>
+      <p class="cfg-hint" id="at-ref"></p>
+      <button type="button" class="btn btn-grey btn-sm btn-full" id="at-load" style="margin-top:8px;">Charger cette suggestion</button>
+      <p class="cfg-hint">Remplit le formulaire et les consignes. Tu peux tout modifier avant de lancer : rien n'est imposé. Personnalise les nombres avec ceux de ta classe.</p>`;
+    sections[1].before(sec);
+    $id('at-niveau').addEventListener('change', e=>{ this.niveau = e.target.value; this.refresh(); });
+    $id('at-liste').addEventListener('change', ()=>this._showRef());
+    $id('at-load').addEventListener('click', ()=>this.load());
+    this.refresh();
+  },
+
+  _current(){
+    return ATELIERS.filter(a=>a.act===T.act && a.niveau===this.niveau);
+  },
+
+  refresh(){
+    const sel = $id('at-liste'); if(!sel) return;
+    sel.innerHTML = '';
+    this._current().forEach((a,i)=>{
+      const o = document.createElement('option');
+      o.value = i; o.textContent = a.titre;
+      sel.appendChild(o);
+    });
+    this._showRef();
+  },
+
+  _showRef(){
+    const a = this._current()[parseInt($id('at-liste')?.value)||0];
+    $id('at-ref').textContent = a ? 'Référentiel FWB : ' + a.ref : '';
+  },
+
+  load(){
+    const a = this._current()[parseInt($id('at-liste').value)||0];
+    if(!a) return;
+    const setPieces = (gridId, values)=>{
+      const g = $id(gridId); g.innerHTML = '';
+      values.forEach((v,i)=>{ const inp = T._inp(i+1); inp.value = v; g.appendChild(inp); });
+    };
+    if(a.act===1){
+      const c = a.a1;
+      $id('a1-start').value = c.start; $id('a1-end').value = c.end; $id('a1-step').value = c.step;
+      const all = c.ticks === 'all';
+      $id('a1-allticks').checked = all;
+      $id('a1-ticklist').value = all ? '' : c.ticks.join(',');
+      $id('a1-shownums').value = c.nums;
+      $id('a1-everyn').value = c.every || 2;
+      T.toggleTicks(1); T.onShowNumsChange(1);
+      T.a1Custom();
+      setPieces('a1-pgrid', c.pieces);
+    } else if(a.act===2){
+      const c = a.a2;
+      $id('a2-nlines').value = c.n;
+      $id('a2-unit').value = c.unit;
+      $id('a2-l1start').value = c.l1[0]; $id('a2-l1end').value = c.l1[1];
+      $id('a2-l1nums').checked = true;
+      T.buildA2Lines();
+      c.lines.forEach((l,k)=>{
+        const i = k+2;
+        $id(`a2-l${i}start`).value = l[0]; $id(`a2-l${i}end`).value = l[1]; $id(`a2-l${i}step`).value = l[2];
+        $id(`a2-l${i}nums`).checked = true;
+      });
+    } else {
+      const c = a.a3;
+      $id('a3-nlines').value = c.lines.length;
+      T.buildA3Lines();
+      c.lines.forEach((l,k)=>{
+        const i = k+2;
+        $id(`a3-l${i}-start`).value = l.start; $id(`a3-l${i}-end`).value = l.end; $id(`a3-l${i}-step`).value = l.step;
+        const all = l.ticks === 'all';
+        $id(`a3-l${i}-allticks`).checked = all;
+        $id(`a3-l${i}-ticklist`).value = all ? '' : l.ticks.join(',');
+        $id(`a3-l${i}-shownums`).value = l.nums;
+        T.toggleA3Ticks(i); T.onA3ShowNums(i);
+      });
+      setPieces('a3-pgrid', c.pieces);
+    }
+    $id('a'+a.act+'-consignes').value = consignesFor(a.act, a.niveau).join('\n');
+    T.preview();
+  }
+};
+
+// ─────────────────────────────────────────────────
 // BOOT
 // ─────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', ()=>{
+  Help.mountTeacher();
+  Ateliers.mount();
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape' && !$id('help-overlay').classList.contains('hidden')) Help.close();
+  });
   App.initEase();
   if(supabaseOk){
     App.init();
@@ -1626,3 +1881,4 @@ window.T   = T;
 window.A1  = A1;
 window.A2  = A2;
 window.A3  = A3;
+window.Help = Help;

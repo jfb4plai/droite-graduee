@@ -111,6 +111,19 @@ body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--light); col
 .dialog h2 { color: var(--pink-dark); font-size: 1.6rem; margin-bottom: 10px; }
 .dialog p { color: #666; margin-bottom: 20px; }
 
+/* ── CONSIGNES (relire / écouter) ── */
+.help-bar { position: sticky; top: 0; z-index: 50; background: var(--light); padding: 8px 0 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+.help-btn { padding: 12px 20px; font-size: 1rem; border: 2px solid #0f6e56; background: #fff; color: #0f6e56; border-radius: 8px; cursor: pointer; font-weight: 700; }
+.help-btn:hover, .help-btn:focus-visible { background: #0f6e56; color: #fff; outline: 3px solid #f97316; outline-offset: 2px; }
+.help-dialog { background: #fff; border-radius: 12px; padding: 28px; width: min(560px, 92vw); max-height: 90vh; overflow-y: auto; }
+.help-dialog h2 { font-size: 1.4rem; color: #0f6e56; margin-bottom: 14px; }
+.help-list { list-style: disc; padding-left: 26px; margin-bottom: 20px; }
+.help-list li { font-size: 1.15rem; line-height: 1.7; padding: 2px 6px; border-radius: 4px; }
+.help-list li.reading { background: #fff3cd; font-weight: 700; }
+.help-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.cfg-hint { font-size: .8rem; color: #777; margin-top: 4px; }
+.cfg-textarea { width: 100%; min-height: 110px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: .9rem; font-family: inherit; }
+
 .hidden { display: none !important; }
 
 /* ── ACCUEIL ── */
@@ -253,7 +266,7 @@ body.ease .btn, body.ease input, body.ease select, body.ease .act-btn { font-fam
             <h3>Droite graduée</h3>
             <div class="cfg-row"><label>Début</label><input type="number" id="a1-start" value="0" min="0" oninput="T.a1Preset();T.preview()"></div>
             <div class="cfg-row"><label>Fin</label><input type="number" id="a1-end" value="10" min="1" oninput="T.a1Preset();T.preview()"></div>
-            <div class="cfg-row"><label>Pas (intervalle)</label><input type="number" id="a1-step" value="1" min="1" oninput="T.a1Preset();T.preview()"></div>
+            <div class="cfg-row"><label>Pas (intervalle)</label><input type="number" id="a1-step" value="1" min="0" step="any" oninput="T.a1Preset();T.preview()"></div>
             <div class="cfg-row"><label for="a1-preset">Mode de la droite</label>
               <select id="a1-preset" onchange="T.a1Preset();T.preview()">
                 <option value="custom">Personnalisé (réglages ci-dessous)</option>
@@ -308,7 +321,7 @@ body.ease .btn, body.ease input, body.ease select, body.ease .act-btn { font-fam
                 <option value="2">2</option><option value="3" selected>3</option><option value="4">4</option>
               </select>
             </div>
-            <div class="cfg-row"><label>Unité travaillée</label><input type="number" id="a2-unit" value="2" min="1" oninput="T.buildA2Lines();T.preview()"></div>
+            <div class="cfg-row"><label>Unité travaillée</label><input type="number" id="a2-unit" value="2" min="0" step="any" oninput="T.buildA2Lines();T.preview()"></div>
             <div class="cfg-row"><label>Consigne affichée</label>
               <select id="a2-task">
                 <option value="place-unit">Placer 1 bloc unité par droite</option>
@@ -394,6 +407,12 @@ body.ease .btn, body.ease input, body.ease select, body.ease .act-btn { font-fam
 <div class="screen" id="sc-student">
   <div class="s-wrap">
 
+    <!-- Consignes : toujours accessibles, activées par l'élève -->
+    <div class="help-bar">
+      <button type="button" class="help-btn" id="help-open" onclick="Help.open()" aria-haspopup="dialog">📖 Relire les consignes</button>
+      <button type="button" class="help-btn" id="help-listen" onclick="Help.listen()">🔊 Écouter les consignes</button>
+    </div>
+
     <!-- ACT 1 -->
     <div id="s1" class="hidden">
       <div class="info-bar">🎯 <span id="s1-info" aria-live="polite">Positionne la pièce sur la droite</span></div>
@@ -445,6 +464,20 @@ body.ease .btn, body.ease input, body.ease select, body.ease .act-btn { font-fam
       <div class="progress-txt" id="s3-prog"></div>
     </div>
 
+  </div>
+</div>
+
+<!-- Consignes overlay -->
+<div class="overlay hidden" id="help-overlay" onclick="if(event.target===this)Help.close()">
+  <div class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <h2 id="help-title">Les consignes</h2>
+    <ul class="help-list" id="help-list"></ul>
+    <div class="help-actions">
+      <button type="button" class="help-btn" id="help-play" onclick="Help.listen()">🔊 Écouter</button>
+      <button type="button" class="help-btn" id="help-stop" onclick="Help.stop()">⏹ Arrêter</button>
+      <button type="button" class="help-btn" id="help-close" onclick="Help.close()">✕ Fermer</button>
+    </div>
+    <p class="cfg-hint hidden" id="help-nosound" style="font-size:1rem;margin-top:12px;">La lecture à voix haute n'est pas disponible sur cet appareil.</p>
   </div>
 </div>
 
