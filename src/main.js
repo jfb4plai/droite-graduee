@@ -693,6 +693,10 @@ const T = {
     if(!name){ alert('Entrez un nom.'); return; }
     if(name.length > 80){ alert('Nom trop long (80 caractères maximum).'); return; }
     if(!App.user) return;
+    // Un nom déjà utilisé serait écrasé : demander confirmation
+    const existing = await App.cfgStore();
+    if(Object.prototype.hasOwnProperty.call(existing, name) &&
+       !confirm(`"${name}" existe déjà. Remplacer l'ancienne configuration ?`)) return;
     await App.saveCfg(name, {
       act: this.act,
       a1: this.getA1(), a1p: this.getPieces(1),
