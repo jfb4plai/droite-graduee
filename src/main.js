@@ -748,10 +748,60 @@ const T = {
       const g=$id('a1-pgrid'); g.innerHTML='';
       cfg.a1p.forEach((v,i)=>{ const inp=this._inp(i+1); inp.value=v; g.appendChild(inp); });
     }
-    if(cfg.a3) $id('a3-keephistory').checked = cfg.a3.keepHistory ?? false;
+    if(cfg.a2) this._loadA2(cfg.a2); else this.buildA2Lines();
+    if(cfg.a3) this._loadA3(cfg.a3); else this.buildA3Lines();
     [1,2,3].forEach(a=>{ $id('a'+a+'-consignes').value = cfg.consignes?.[a] || ''; });
     $id('save-name').value=name;
-    this.buildA2Lines(); this.buildA3Lines(); this.preview();
+    this.preview();
+  },
+
+  // Restaure les réglages de l'activité 2 (format de getA2)
+  _loadA2(c){
+    const n = c.n || 3;
+    $id('a2-nlines').value = n;
+    $id('a2-unit').value = c.unit ?? 2;
+    if(c.task && $id('a2-task').querySelector(`option[value="${c.task}"]`)) $id('a2-task').value = c.task;
+    const l1 = c.lines?.[0] || {};
+    $id('a2-l1start').value = l1.start ?? 0;
+    $id('a2-l1end').value = l1.end ?? 100;
+    $id('a2-l1nums').checked = l1.showNums !== 'none';
+    this.buildA2Lines();
+    for(let i=2;i<=n;i++){
+      const l = c.lines?.[i-1]; if(!l) continue;
+      $id(`a2-l${i}start`).value = l.start ?? 0;
+      $id(`a2-l${i}end`).value = l.end ?? 100;
+      $id(`a2-l${i}step`).value = l.step ?? $id(`a2-l${i}step`).value;
+      $id(`a2-l${i}nums`).checked = l.showNums !== 'none';
+    }
+  },
+
+  // Restaure les réglages de l'activité 3 (format de getA3) : droite 1 de référence, droites additionnelles, nombres
+  _loadA3(c){
+    const n = c.n || 3;
+    const l1 = c.lines?.[0] || {};
+    $id('a3-nlines').value = Math.max(1, n-1);
+    $id('a3-l1-show').checked = c.showLine1 !== false;
+    $id('a3-l1-shownums').value = l1.showNums || 'every';
+    $id('a3-l1-everyn').value = l1.everyN || 10;
+    this.onA3ShowNums(1);
+    this.buildA3Lines();
+    for(let i=2;i<=n;i++){
+      const l = c.lines?.[i-1]; if(!l) continue;
+      $id(`a3-l${i}-start`).value = l.start ?? 0;
+      $id(`a3-l${i}-end`).value = l.end ?? 100;
+      $id(`a3-l${i}-step`).value = l.step ?? 10;
+      const all = l.showTicks !== 'custom';
+      $id(`a3-l${i}-allticks`).checked = all;
+      $id(`a3-l${i}-ticklist`).value = all ? '' : (l.customTicks||[]).join(',');
+      $id(`a3-l${i}-shownums`).value = l.showNums || 'all';
+      $id(`a3-l${i}-everyn`).value = l.everyN || l.step || 10;
+      this.toggleA3Ticks(i); this.onA3ShowNums(i);
+    }
+    if(Array.isArray(c.pieces) && c.pieces.length){
+      const g = $id('a3-pgrid'); g.innerHTML='';
+      c.pieces.forEach((v,i)=>{ const inp=this._inp(i+1); inp.value=v; g.appendChild(inp); });
+    }
+    $id('a3-keephistory').checked = c.keepHistory ?? false;
   },
 
   async del(name){
