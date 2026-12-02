@@ -1,6 +1,6 @@
 'use strict';
 import { supabase, supabaseOk } from './supabase.js';
-import { ATELIERS, consignesFor } from './ateliers.js';
+import { ATELIERS, consignesFor, rissFor } from './ateliers.js';
 
 // ─────────────────────────────────────────────────
 // HELPERS
@@ -1775,6 +1775,7 @@ const Ateliers = {
       <label for="at-liste" style="font-size:.8rem;font-weight:600;color:#555;">Atelier (pour l'activité choisie)</label>
       <select id="at-liste" style="width:100%;padding:6px 8px;margin:4px 0 8px;border:1px solid var(--border);border-radius:4px;"></select>
       <p class="cfg-hint" id="at-ref"></p>
+      <details class="cfg-hint" style="margin-top:6px;"><summary style="cursor:pointer;font-weight:600;font-size:.9rem;">Appui RISS (afficher)</summary><p id="at-riss" style="margin-top:6px;"></p></details>
       <button type="button" class="btn btn-grey btn-sm btn-full" id="at-load" style="margin-top:8px;">Charger cette suggestion</button>
       <p class="cfg-hint">Remplit le formulaire et les consignes. Tu peux tout modifier avant de lancer : rien n'est imposé. Personnalise les nombres avec ceux de ta classe.</p>`;
     sections[1].before(sec);
@@ -1802,6 +1803,7 @@ const Ateliers = {
   _showRef(){
     const a = this._current()[parseInt($id('at-liste')?.value)||0];
     $id('at-ref').textContent = !a ? '' : (a.ref.startsWith('Extension') ? a.ref : 'Référentiel FWB : ' + a.ref);
+    $id('at-riss').textContent = !a ? '' : rissFor(a);
   },
 
   load(){

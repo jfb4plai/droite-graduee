@@ -95,22 +95,22 @@ export const ATELIERS = [
     a1:{ start:0, end:10, step:1, ticks:'all', nums:'all', pieces:[3,7,5,9] } },
   { niveau:'P1-P2', act:1, titre:'Bande de 0 à 20, repères tous les 5', ref:`${R31} (P1 : jusqu'à 20, par encadrement ou approximation)`,
     a1:{ start:0, end:20, step:1, ticks:'all', nums:'every', every:5, pieces:[4,12,17,9] } },
-  { niveau:'P1-P2', act:1, titre:'Bande de 0 à 100, repères à la dizaine', ref:`${R31} (P2 : jusqu'à 100, selon un degré de précision donné)`,
-    a1:{ start:0, end:100, step:1, ticks:[10,20,30,40,50,60,70,80,90], nums:'all', pieces:[35,70,48,92] } },
+  { niveau:'P1-P2', act:1, titre:'Bande de 0 à 100, précision à la dizaine', ref:`${R31} (P2 : jusqu'à 100, selon un degré de précision donné)`,
+    a1:{ start:0, end:100, step:10, ticks:[50], nums:'all', pieces:[30,70,40,90] } },
 
   { niveau:'P3-P4', act:1, titre:'Droite de 0 à 1 000, précision à la dizaine', ref:`${R31} (P3 : jusqu'à 1 000 sur une portion de droite graduée)`,
-    a1:{ start:0, end:1000, step:10, ticks:[100,200,300,400,500,600,700,800,900], nums:'all', pieces:[250,640,910,380] } },
+    a1:{ start:0, end:1000, step:10, ticks:[500], nums:'all', pieces:[250,640,910,380] } },
   { niveau:'P3-P4', act:1, titre:'Portion de droite de 300 à 400', ref:`${R31} (P3 : portion de droite numérique, le début n'est pas 0)`,
-    a1:{ start:300, end:400, step:1, ticks:[310,320,330,340,350,360,370,380,390], nums:'all', pieces:[325,347,372,398] } },
+    a1:{ start:300, end:400, step:1, ticks:[350], nums:'all', pieces:[325,347,372,398] } },
   { niveau:'P3-P4', act:1, titre:'Dixièmes de 0 à 10', ref:`${R31} (P4 : nombre décimal limité au dixième sur une portion de droite)`,
-    a1:{ start:0, end:10, step:0.1, ticks:[1,2,3,4,5,6,7,8,9], nums:'all', pieces:[2.4,7.5,9.1,0.8] } },
+    a1:{ start:0, end:10, step:0.1, ticks:[5], nums:'all', pieces:[2.4,7.5,9.1,0.8] } },
 
   { niveau:'P5-P6', act:1, titre:'Centièmes de 0 à 1', ref:`${R31} (P5-P6 : décimaux sur une droite graduée et sous-graduée)`,
-    a1:{ start:0, end:1, step:0.01, ticks:[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9], nums:'all', pieces:[0.35,0.8,0.05,0.62] } },
+    a1:{ start:0, end:1, step:0.01, ticks:[0.5], nums:'all', pieces:[0.35,0.8,0.05,0.62] } },
   { niveau:'P5-P6', act:1, titre:'Millièmes de 2,3 à 2,4', ref:`${R31} (P6 : nombre limité au millième, portion de droite)`,
-    a1:{ start:2.3, end:2.4, step:0.001, ticks:[2.31,2.32,2.33,2.34,2.35,2.36,2.37,2.38,2.39], nums:'all', pieces:[2.347,2.381,2.305,2.36] } },
+    a1:{ start:2.3, end:2.4, step:0.001, ticks:[2.35], nums:'all', pieces:[2.347,2.381,2.305,2.36] } },
   { niveau:'P5-P6', act:1, titre:'Grands nombres de 0 à 1 000 000', ref:`Extension hors référentiel : le référentiel P5-P6 demande de nommer les grands nombres (millions, milliards) et de placer des nombres limités au millième sur une droite, pas de placer de grands entiers`,
-    a1:{ start:0, end:1000000, step:10000, ticks:[100000,200000,300000,400000,500000,600000,700000,800000,900000], nums:'all', pieces:[250000,720000,990000,430000] } },
+    a1:{ start:0, end:1000000, step:10000, ticks:[500000], nums:'all', pieces:[250000,720000,990000,430000] } },
 
   // ───────── ② APPRENTISSAGE ─────────
   { niveau:'P1-P2', act:2, titre:'Compter par 5 jusqu\'à 20', ref:`${RCH} (P1 : compter par 5 jusqu'à 20)`,
@@ -157,6 +157,45 @@ export const ATELIERS = [
   { niveau:'P5-P6', act:3, titre:'Référence et droites de 0 à 10 000 et de 0 à 1 000 000', ref:`Extension hors référentiel : grands entiers (voir l'atelier ① Grands nombres) et comparaison d'échelles (transposition)`,
     a3:{ lines:[{ start:0, end:10000, step:1000, ticks:'all', nums:'all' },{ start:0, end:1000000, step:100000, ticks:'all', nums:'all' }], pieces:[2500,7200,9900] } }
 ];
+
+// ───────── Appui RISS ─────────
+// Sources lues dans le corpus RISS : mémoire Sayegh 2021 (dumas-03285680), lu en partie (texte tronqué).
+// Les études de Siegler, Booth, Schneider, Link, Peeters, etc. sont citées EN SECONDE MAIN via ce mémoire
+// (les originaux ne sont pas dans le corpus). Mémoire d'orthophonie : pas une revue à comité de lecture.
+const SAY = 'Sayegh 2021 (dumas-03285680)';
+const RS = {
+  est: `Le placement de nombres sur une ligne numérique est lié aux performances en mathématiques (${SAY}, citant la méta-analyse de Schneider et al. 2018, r = 0,443). Source citée en seconde main.`,
+  rep: `Peu de repères : sur une ligne de 0 à 1, un repère au milieu ou aucun donne de meilleures estimations que des repères en dixièmes, quarts ou cinquièmes (${SAY}, citant Siegler et Thompson 2014). Transposé ici à d'autres lignes : inférence de ma part. Source citée en seconde main.`,
+  lin100: `La représentation de 0 à 100 devient linéaire vers 8-9 ans (${SAY}, citant Booth et Siegler 2006) : en P2, une précision grossière (dizaine) est prudente. Inférence de ma part, à ajuster selon la classe.`,
+  lin1000: `La représentation de 0 à 1 000 devient linéaire vers 9-10 ans ou au CE2 selon les auteurs (${SAY}). Source citée en seconde main.`,
+  cnt: `Le comptage est une stratégie d'estimation sur ligne numérique et les épreuves de ligne sont corrélées au comptage (${SAY}). Appui indirect, source citée en seconde main.`,
+  prop: `Le raisonnement proportionnel est une stratégie et un facteur de réussite à l'estimation sur ligne (${SAY}, citant Barth et Paladino 2011 ; Slusser et al. 2013). Appui indirect : aucune étude du corpus sur la comparaison de lignes d'échelles différentes.`,
+  dec: `Non validé par RISS : aucune étude lue sur la ligne numérique décimale (seulement un extrait de Wacheux 2012, dumas-00742728, non lu en entier).`,
+  none: `Non validé par RISS pour ces grands nombres.`,
+  sol: `Complément : marcher sur une ligne au sol est plus efficace qu'un entraînement sur tablette (Link 2013, cité par ${SAY}).`
+};
+
+export function rissFor(a){
+  const parts = [];
+  if(a.act===1){
+    const c = a.a1;
+    parts.push(RS.est);
+    if(c.ticks !== 'all') parts.push(RS.rep);
+    if(a.niveau==='P1-P2' && c.end===100) parts.push(RS.lin100);
+    if(a.niveau==='P3-P4' && c.end===1000) parts.push(RS.lin1000);
+    if(c.step < 1) parts.push(RS.dec);
+    if(c.end >= 1000000) parts.push(RS.none);
+    parts.push(RS.sol);
+  } else if(a.act===2){
+    parts.push(RS.cnt);
+    if(a.a2.unit < 1) parts.push(RS.dec);
+  } else {
+    parts.push(RS.prop);
+    if(a.a3.lines.some(l=>l.step < 1)) parts.push(RS.dec);
+    if(a.a3.lines.some(l=>l.end >= 1000000)) parts.push(RS.none);
+  }
+  return parts.join(' ');
+}
 
 export function consignesFor(act, niveau){
   return (CONS[act] && CONS[act][niveau]) ? CONS[act][niveau].slice() : [];
