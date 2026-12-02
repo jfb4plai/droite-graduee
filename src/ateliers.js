@@ -86,8 +86,8 @@ const CONS = {
   }
 };
 
-const R31 = 'Bloc 3.1 – Comparer, ordonner, situer des nombres';
-const RCH = 'Bloc 3.1 – Les chaînes numériques';
+const R31 = 'Savoir-faire, bloc 3.1 – Comparer, ordonner, situer des nombres';
+const RCH = 'Savoir, bloc 3.1 – Les chaînes numériques';
 
 export const ATELIERS = [
   // ───────── ① ESTIMATION ─────────
@@ -109,7 +109,7 @@ export const ATELIERS = [
     a1:{ start:0, end:1, step:0.01, ticks:[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9], nums:'all', pieces:[0.35,0.8,0.05,0.62] } },
   { niveau:'P5-P6', act:1, titre:'Millièmes de 2,3 à 2,4', ref:`${R31} (P6 : nombre limité au millième, portion de droite)`,
     a1:{ start:2.3, end:2.4, step:0.001, ticks:[2.31,2.32,2.33,2.34,2.35,2.36,2.37,2.38,2.39], nums:'all', pieces:[2.347,2.381,2.305,2.36] } },
-  { niveau:'P5-P6', act:1, titre:'Grands nombres de 0 à 1 000 000', ref:`${R31} (P5-P6 : nombres naturels jusqu'aux millions)`,
+  { niveau:'P5-P6', act:1, titre:'Grands nombres de 0 à 1 000 000', ref:`Extension hors référentiel : le référentiel P5-P6 demande de nommer les grands nombres (millions, milliards) et de placer des nombres limités au millième sur une droite, pas de placer de grands entiers`,
     a1:{ start:0, end:1000000, step:10000, ticks:[100000,200000,300000,400000,500000,600000,700000,800000,900000], nums:'all', pieces:[250000,720000,990000,430000] } },
 
   // ───────── ② APPRENTISSAGE ─────────
@@ -154,7 +154,7 @@ export const ATELIERS = [
     a3:{ lines:[{ start:0, end:1, step:0.1, ticks:'all', nums:'all' }], pieces:[0.5,0.2,0.9,0.7] } },
   { niveau:'P5-P6', act:3, titre:'Référence et droites de 0 à 1 000 et de 0 à 10 000', ref:`${R31} (transposition : comparer deux échelles)`,
     a3:{ lines:[{ start:0, end:1000, step:100, ticks:'all', nums:'all' },{ start:0, end:10000, step:1000, ticks:'all', nums:'all' }], pieces:[350,720,40,900] } },
-  { niveau:'P5-P6', act:3, titre:'Référence et droites de 0 à 10 000 et de 0 à 1 000 000', ref:`${R31} (P5-P6 : grands nombres ; transposition pour la comparaison d'échelles)`,
+  { niveau:'P5-P6', act:3, titre:'Référence et droites de 0 à 10 000 et de 0 à 1 000 000', ref:`Extension hors référentiel : grands entiers (voir l'atelier ① Grands nombres) et comparaison d'échelles (transposition)`,
     a3:{ lines:[{ start:0, end:10000, step:1000, ticks:'all', nums:'all' },{ start:0, end:1000000, step:100000, ticks:'all', nums:'all' }], pieces:[2500,7200,9900] } }
 ];
 

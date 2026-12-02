@@ -1801,7 +1801,7 @@ const Ateliers = {
 
   _showRef(){
     const a = this._current()[parseInt($id('at-liste')?.value)||0];
-    $id('at-ref').textContent = a ? 'Référentiel FWB : ' + a.ref : '';
+    $id('at-ref').textContent = !a ? '' : (a.ref.startsWith('Extension') ? a.ref : 'Référentiel FWB : ' + a.ref);
   },
 
   load(){
